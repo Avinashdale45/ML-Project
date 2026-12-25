@@ -122,22 +122,62 @@ def train_or_load_model(df):
 
 
 st.set_page_config(
-    page_title="Student Mental Health Score Explorer",
-    page_icon="📊",
+    page_title="MindScope | Student Wellbeing Explorer",
+    page_icon="✨",
     layout="wide",
 )
 
-st.title("Student Mental Health Score Explorer")
-st.caption(
-    "An educational association model built from the project notebook. "
-    "Predictions are estimates, not diagnoses or causal conclusions."
+st.markdown(
+    """
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap');
+    .stApp { background: radial-gradient(circle at 12% 8%, #dbeafe 0, transparent 28%), radial-gradient(circle at 92% 18%, #ede9fe 0, transparent 24%), #f8fafc; color:#172033; }
+    [data-testid="stHeader"] { background: transparent; }
+    [data-testid="stToolbar"] { right: 1rem; }
+    .block-container { max-width: 1240px; padding-top: 2rem; padding-bottom: 4rem; }
+    h1, h2, h3 { font-family:'Manrope', sans-serif !important; }
+    h1 { letter-spacing:-.04em; }
+    [data-testid="stCaptionContainer"] { color:#64748b !important; }
+    [data-testid="stTabs"] [role="tablist"] { gap:.5rem; background:white; border:1px solid #e8edf5; border-radius:16px; padding:.45rem; box-shadow:0 8px 30px rgba(30,41,59,.06); }
+    [data-testid="stTabs"] [role="tab"] { border-radius:11px; padding:.55rem 1rem; color:#64748b; font-weight:700; }
+    [data-testid="stTabs"] [role="tab"][aria-selected="true"] { background:#4f46e5; color:white; }
+    [data-testid="stMetric"], [data-testid="stMetricLabel"], [data-testid="stMetricValue"] { font-family:'DM Sans', sans-serif; }
+    [data-testid="stMetric"] { background:white; border:1px solid #edf0f7; border-radius:18px; padding:1rem 1.2rem; box-shadow:0 10px 28px rgba(30,41,59,.07); }
+    [data-testid="stDataFrame"], [data-testid="stPlotlyChart"] { background:white; border-radius:18px; border:1px solid #edf0f7; padding:.35rem; box-shadow:0 10px 28px rgba(30,41,59,.055); }
+    .hero { position:relative; overflow:hidden; border-radius:26px; padding:2.2rem 2.4rem; margin-bottom:1.4rem; color:white; background:linear-gradient(120deg,#312e81 0%,#6366f1 55%,#06b6d4 115%); box-shadow:0 22px 60px rgba(79,70,229,.22); }
+    .hero:after { content:''; position:absolute; width:260px; height:260px; border-radius:50%; right:-70px; top:-120px; background:rgba(255,255,255,.12); }
+    .hero-kicker { display:inline-block; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.22); border-radius:999px; padding:.28rem .72rem; font-size:.78rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .hero h1 { color:white; font-size:2.55rem; margin:.65rem 0 .35rem; }
+    .hero p { color:#e0e7ff; max-width:760px; margin:0; font-size:1rem; }
+    .soft-card { background:white; border:1px solid #edf0f7; border-radius:18px; padding:1.15rem; box-shadow:0 10px 28px rgba(30,41,59,.055); }
+    .stButton>button { border-radius:12px; border:0; padding:.65rem 1.1rem; font-weight:700; background:linear-gradient(90deg,#4f46e5,#7c3aed); color:white; box-shadow:0 8px 18px rgba(79,70,229,.22); }
+    .stButton>button:hover { transform:translateY(-1px); box-shadow:0 12px 24px rgba(79,70,229,.28); color:white; }
+    [data-testid="stProgress"] > div > div > div > div { background:linear-gradient(90deg,#4f46e5,#06b6d4); }
+    div[data-testid="stStatusWidget"] { border-radius:14px; }
+    </style>
+    """,
+    unsafe_allow_html=True,
 )
 
-df = load_data()
-model, X_train, X_test, y_train, y_test, metrics = train_or_load_model(df)
+st.markdown(
+    """
+    <section class="hero">
+      <span class="hero-kicker">Interactive wellbeing research</span>
+      <h1>MindScope</h1>
+      <p>Explore patterns in student lifestyle data, interact with an educational score model, and understand what the data can—and cannot—tell us.</p>
+    </section>
+    """,
+    unsafe_allow_html=True,
+)
+
+with st.spinner("Preparing the dataset and model…"):
+    df = load_data()
+    model, X_train, X_test, y_train, y_test, metrics = train_or_load_model(df)
+
+st.success("Dashboard ready — choose an insight, adjust the inputs, and explore.")
 
 tab_predict, tab_overview, tab_explore, tab_model = st.tabs(
-    ["Prediction", "Dataset Overview", "Data Explorer", "Model Insights"]
+    ["✨ Prediction", "📊 Overview", "🔎 Explorer", "🧠 Model Insights"]
 )
 
 with tab_predict:
