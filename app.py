@@ -102,7 +102,7 @@ def train_or_load_model(df):
         ("preprocessor", preprocessor),
         (
             "random_forest",
-            RandomForestRegressor(n_estimators=300, random_state=42, n_jobs=-1),
+            RandomForestRegressor(n_estimators=100, random_state=42, n_jobs=1),
         ),
     ])
     X = df[FEATURE_COLUMNS]
