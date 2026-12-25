@@ -102,7 +102,7 @@ def train_or_load_model(df):
         ("preprocessor", preprocessor),
         (
             "random_forest",
-            RandomForestRegressor(n_estimators=100, random_state=42, n_jobs=1),
+            RandomForestRegressor(n_estimators=300, random_state=42, n_jobs=-1),
         ),
     ])
     X = df[FEATURE_COLUMNS]
@@ -122,122 +122,26 @@ def train_or_load_model(df):
 
 
 st.set_page_config(
-    page_title="MindScope | Student Wellbeing Explorer",
-    page_icon="✨",
+    page_title="Student Mental Health Score Explorer",
+    page_icon="📊",
     layout="wide",
 )
 
-if "theme" not in st.session_state:
-    st.session_state.theme = "Light"
-
-theme_spacer, theme_control = st.columns([20, 1.1], vertical_alignment="center")
-with theme_control:
-    dark_mode = st.toggle(
-        "🌙 Dark",
-        value=st.session_state.theme == "Dark",
-        key="theme_toggle",
-    )
-    st.session_state.theme = "Dark" if dark_mode else "Light"
-
-is_dark = st.session_state.theme == "Dark"
-dark_css = """
-    .stApp { background:linear-gradient(180deg,#111827 0,#0b1020 55%,#090d18 100%) !important; color:#e5e7eb !important; }
-    h1,h2,h3,p,span,label,[data-testid="stMarkdownContainer"] { color:inherit; }
-    [data-testid="stTabs"] [role="tablist"], [data-testid="stMetric"], [data-testid="stDataFrame"],
-    [data-testid="stPlotlyChart"], [data-testid="stVerticalBlockBorderWrapper"] { background:#141d2e !important; border-color:#273249 !important; box-shadow:0 16px 38px rgba(0,0,0,.22) !important; }
-    [data-testid="stTabs"] [role="tab"] { color:#aeb8ca; }
-    [data-testid="stVerticalBlockBorderWrapper"] { background:#141d2e !important; }
-    [data-testid="stCaptionContainer"] { color:#9ca3af !important; }
-    [data-baseweb="select"] > div, [data-testid="stNumberInput"] > div { background:#172033 !important; border-color:#344158 !important; }
-    .section-eyebrow { color:#a5b4fc; }
-"""
-
-theme_extra = dark_css if is_dark else ""
-st.markdown(
-    (
-    """
-    <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap');
-    :root { --ink:#172033; --muted:#64748b; --brand:#5b5bd6; --brand2:#8b5cf6; --cyan:#06b6d4; }
-    .stApp { background: linear-gradient(180deg,#f7f8ff 0,#f8fafc 42%,#ffffff 100%); color:var(--ink); }
-    #MainMenu, footer { visibility:hidden; }
-    [data-testid="stDecoration"] { display:none; }
-    [data-testid="stSidebar"] { background:#111827; }
-    [data-testid="stHeader"] { background: transparent; }
-    [data-testid="stToolbar"] { right: 1rem; }
-    .block-container { max-width: 1280px; padding-top: 1.25rem; padding-bottom: 4rem; }
-    h1, h2, h3 { font-family:'Manrope', sans-serif !important; }
-    h1 { letter-spacing:-.04em; }
-    [data-testid="stMainBlockContainer"] { max-width:1280px; }
-    [data-testid="stCaptionContainer"] { color:#64748b !important; }
-    [data-testid="stTabs"] [role="tablist"] { gap:.35rem; width:fit-content; max-width:100%; background:rgba(255,255,255,.92); border:1px solid #e8edf5; border-radius:18px; padding:.42rem; box-shadow:0 12px 34px rgba(30,41,59,.08); margin:0 auto 1.5rem; }
-    [data-testid="stTabs"] [role="tab"] { border-radius:13px; padding:.62rem 1.05rem; color:#64748b; font-weight:700; white-space:nowrap; }
-    [data-testid="stTabs"] [role="tab"][aria-selected="true"] { background:linear-gradient(135deg,#5558d9,#7657d8); color:white; box-shadow:0 7px 16px rgba(79,70,229,.22); }
-    [data-testid="stMetric"], [data-testid="stMetricLabel"], [data-testid="stMetricValue"] { font-family:'DM Sans', sans-serif; }
-    [data-testid="stMetric"] { background:white; border:1px solid #edf0f7; border-radius:18px; padding:1rem 1.2rem; box-shadow:0 10px 28px rgba(30,41,59,.07); }
-    [data-testid="stDataFrame"], [data-testid="stPlotlyChart"] { background:white; border-radius:22px; border:1px solid #edf0f7; padding:.35rem; box-shadow:0 14px 35px rgba(30,41,59,.06); overflow:hidden; }
-    [data-testid="stVerticalBlockBorderWrapper"] { background:white; border:1px solid #edf0f7 !important; border-radius:22px; box-shadow:0 14px 38px rgba(30,41,59,.065); }
-    [data-testid="stVerticalBlockBorderWrapper"] > div { padding:.25rem; }
-    .hero { position:relative; isolation:isolate; overflow:hidden; border-radius:28px; padding:2.55rem 3rem; margin-bottom:1.4rem; color:white; background:linear-gradient(118deg,#252b78 0%,#5b5bd6 54%,#7c3aed 78%,#0ea5e9 130%); box-shadow:0 24px 68px rgba(79,70,229,.25); }
-    .hero:before { content:''; position:absolute; z-index:-1; width:420px; height:420px; border:70px solid rgba(255,255,255,.08); border-radius:50%; right:-190px; top:-250px; }
-    .hero:after { content:''; position:absolute; z-index:-1; width:220px; height:220px; border-radius:50%; right:42px; bottom:-170px; background:rgba(34,211,238,.18); }
-    .hero-kicker { display:inline-block; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.22); border-radius:999px; padding:.28rem .72rem; font-size:.78rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
-    .hero h1 { color:white; font-size:3.15rem; line-height:.95; margin:.75rem 0 .55rem; }
-    .hero p { color:#e0e7ff; max-width:790px; margin:0; font-size:1.03rem; line-height:1.65; }
-    .hero-stats { display:flex; flex-wrap:wrap; gap:.55rem; margin-top:1.25rem; }
-    .hero-stat { background:rgba(255,255,255,.13); border:1px solid rgba(255,255,255,.16); border-radius:12px; padding:.52rem .75rem; font-size:.78rem; color:#f8fafc; backdrop-filter:blur(8px); }
-    .hero-stat b { font-size:.94rem; margin-right:.28rem; }
-    .section-eyebrow { color:#6366f1; font-size:.72rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; margin-bottom:.15rem; }
-    .soft-card { background:white; border:1px solid #edf0f7; border-radius:18px; padding:1.15rem; box-shadow:0 10px 28px rgba(30,41,59,.055); }
-    .stButton>button { width:100%; border-radius:13px; border:0; padding:.72rem 1.15rem; font-weight:800; background:linear-gradient(90deg,#4f46e5,#7c3aed); color:white; box-shadow:0 10px 22px rgba(79,70,229,.24); }
-    .stButton>button:hover { transform:translateY(-1px); box-shadow:0 12px 24px rgba(79,70,229,.28); color:white; }
-    [data-testid="stSlider"] [data-testid="stThumbValue"] { color:#4f46e5; font-weight:700; }
-    [data-testid="stProgress"] > div > div > div > div { background:linear-gradient(90deg,#4f46e5,#06b6d4); }
-    div[data-testid="stStatusWidget"] { border-radius:14px; display:none; }
-    [data-baseweb="select"] > div, [data-testid="stNumberInput"] > div { border-radius:12px !important; background:#fff; }
-    @media (max-width: 760px) {
-      .block-container { padding: .75rem .8rem 3rem; }
-      .hero { border-radius:22px; padding:1.65rem 1.35rem; }
-      .hero h1 { font-size:2.35rem; }
-      .hero p { font-size:.92rem; }
-      [data-testid="stTabs"] [role="tablist"] { width:100%; overflow-x:auto; justify-content:flex-start; }
-      [data-testid="stTabs"] [role="tab"] { padding:.55rem .72rem; font-size:.82rem; }
-    }
-    __THEME_EXTRA__
-    </style>
-    """
-    ).replace("__THEME_EXTRA__", theme_extra),
-    unsafe_allow_html=True,
+st.title("Student Mental Health Score Explorer")
+st.caption(
+    "An educational association model built from the project notebook. "
+    "Predictions are estimates, not diagnoses or causal conclusions."
 )
 
-st.markdown(
-    """
-    <section class="hero">
-      <span class="hero-kicker">Interactive wellbeing research</span>
-      <h1>MindScope</h1>
-      <p>Explore patterns in student lifestyle data, interact with an educational score model, and understand what the data can—and cannot—tell us.</p>
-      <div class="hero-stats">
-        <span class="hero-stat"><b>5,000</b> records</span>
-        <span class="hero-stat"><b>13</b> variables</span>
-        <span class="hero-stat"><b>80/20</b> train–test</span>
-      </div>
-    </section>
-    """,
-    unsafe_allow_html=True,
-)
-
-with st.spinner("Preparing the dataset and model…"):
-    df = load_data()
-    model, X_train, X_test, y_train, y_test, metrics = train_or_load_model(df)
+df = load_data()
+model, X_train, X_test, y_train, y_test, metrics = train_or_load_model(df)
 
 tab_predict, tab_overview, tab_explore, tab_model = st.tabs(
-    ["✨ Prediction", "📊 Overview", "🔎 Explorer", "🧠 Model Insights"]
+    ["Prediction", "Dataset Overview", "Data Explorer", "Model Insights"]
 )
 
 with tab_predict:
-    st.markdown('<div class="section-eyebrow">Personal estimate</div>', unsafe_allow_html=True)
-    st.subheader("Build a student profile")
-    st.caption("Adjust the controls, then generate an educational estimate.")
+    st.subheader("Estimate a mental health score")
     left, right = st.columns([2, 1])
     with left:
         col1, col2, col3 = st.columns(3)
