@@ -127,7 +127,34 @@ st.set_page_config(
     layout="wide",
 )
 
+if "theme" not in st.session_state:
+    st.session_state.theme = "Light"
+
+theme_spacer, theme_control = st.columns([20, 1.1], vertical_alignment="center")
+with theme_control:
+    dark_mode = st.toggle(
+        "🌙 Dark",
+        value=st.session_state.theme == "Dark",
+        key="theme_toggle",
+    )
+    st.session_state.theme = "Dark" if dark_mode else "Light"
+
+is_dark = st.session_state.theme == "Dark"
+dark_css = """
+    .stApp { background:linear-gradient(180deg,#111827 0,#0b1020 55%,#090d18 100%) !important; color:#e5e7eb !important; }
+    h1,h2,h3,p,span,label,[data-testid="stMarkdownContainer"] { color:inherit; }
+    [data-testid="stTabs"] [role="tablist"], [data-testid="stMetric"], [data-testid="stDataFrame"],
+    [data-testid="stPlotlyChart"], [data-testid="stVerticalBlockBorderWrapper"] { background:#141d2e !important; border-color:#273249 !important; box-shadow:0 16px 38px rgba(0,0,0,.22) !important; }
+    [data-testid="stTabs"] [role="tab"] { color:#aeb8ca; }
+    [data-testid="stVerticalBlockBorderWrapper"] { background:#141d2e !important; }
+    [data-testid="stCaptionContainer"] { color:#9ca3af !important; }
+    [data-baseweb="select"] > div, [data-testid="stNumberInput"] > div { background:#172033 !important; border-color:#344158 !important; }
+    .section-eyebrow { color:#a5b4fc; }
+"""
+
+theme_extra = dark_css if is_dark else ""
 st.markdown(
+    (
     """
     <style>
     @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap');
@@ -176,8 +203,10 @@ st.markdown(
       [data-testid="stTabs"] [role="tablist"] { width:100%; overflow-x:auto; justify-content:flex-start; }
       [data-testid="stTabs"] [role="tab"] { padding:.55rem .72rem; font-size:.82rem; }
     }
+    __THEME_EXTRA__
     </style>
-    """,
+    """
+    ).replace("__THEME_EXTRA__", theme_extra),
     unsafe_allow_html=True,
 )
 
